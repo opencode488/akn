@@ -1,0 +1,12 @@
+# Dependencies & build artifacts
+frontend/node_modules/
+backend/build/
+
+# Local runtime config & uploads
+config.json
+uploads/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+*.log

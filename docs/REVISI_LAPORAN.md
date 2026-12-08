@@ -1,0 +1,19 @@
+# Dokumentasi Revisi & Koreksi Laporan PDF
+
+Dokumen ini mencatat seluruh perbedaan dan koreksi antara laporan PDF (*"SME Accounting in Action — PT. Semesta Berbicara"*) dengan implementasi mesin akuntansi pada aplikasi web SAK EMKM.
+
+| No | Aspek / Akun | Angka di PDF | Angka Terkoreksi (Aplikasi) | Penjelasan Teknis |
+|---|---|---|---|---|
+| 1 | **Persediaan Tas & Peralatan Sekolah (`1.1.3.03`)** | Rp 18.400.000 | **Rp 17.400.000** | Mutasi kronologi: Beli Sep Rp 40.000.000 − HPP J-04..06 Rp 19.000.000 − Diskon V-07 Rp 400.000 + Beli Okt Rp 30.000.000 − HPP J-12..13 Rp 25.000.000 + Beli Nov Rp 15.000.000 − HPP J-15..20 Rp 22.000.000 − Selisih Opname OPN-001 Rp 1.200.000 = **Rp 17.400.000**. Total Persediaan = **Rp 83.800.000** (PDF: Rp 84.800.000). |
+| 2 | **Hak Merek Dagang & Lisensi (Neto)** | Rp 27.500.000 | **Rp 28.500.000** | Harga perolehan Rp 30.000.000 dikurangi akumulasi amortisasi 3 bulan (3/60 × Rp 30.000.000 = Rp 1.500.000) = **Rp 28.500.000**. |
+| 3 | **Aging & Cadangan Kerugian Piutang (`1.1.2.02` / `6.1.6.01`)** | Rp 921.000 | **Rp 1.497.000** | Sisa piutang per 30 Nov 2026 sebesar Rp 86.500.000 berasal dari: (a) Belum jatuh tempo (faktur 9–10 Nov: J-18 Rp 18 jt, J-19 Rp 15 jt, J-20 Rp 14 jt) = **Rp 47.000.000** × 1% = **Rp 470.000**; (b) Menunggak 17 hari (faktur 14 Okt JT 13 Nov: J-12 C-08 Rp 21,5 jt + J-13 C-10 Rp 18 jt) = **Rp 39.500.000** × 2,6% = **Rp 1.027.000**. Total = **Rp 1.497.000** (PDF salah mengelompokkan Rp 83 jt belum JT + Rp 3,5 jt telat). |
+| 4 | **Laba Bersih, Saldo Laba & Ekuitas** | Laba Rp 25.935.000 / Ekuitas Rp 860.935.000 | **Laba Rp 25.359.000 / Saldo Laba Rp 10.359.000 / Ekuitas Rp 860.359.000** | Penyesuaian Beban Kerugian Piutang naik Rp 576.000 (dari Rp 921.000 menjadi Rp 1.497.000) menurunkan Laba Bersih sebesar Rp 576.000 menjadi **Rp 25.359.000**. |
+| 5 | **Piutang Neto & Total Posisi Keuangan (Neraca)** | Piutang Neto Rp 85.579.000 / Total Aset Rp 1.248.235.000 | **Piutang Neto Rp 85.003.000 / Total Aset Rp 1.247.659.000** | Total Aset = Total Liabilitas (Rp 387.300.000) + Ekuitas (Rp 860.359.000) = **Rp 1.247.659.000** (seimbang). |
+| 6 | **Total Neraca Saldo Setelah Penyesuaian** | Rp 1.553.021.000 | **Rp 1.553.597.000** | Hasil penjumlahan akun riil & nominal setelah koreksi persediaan (`1.1.3.03`) dan cadangan/beban kerugian piutang (`1.1.2.02` & `6.1.6.01`). |
+| 7 | **Tanggal Penggajian (U-14)** | 15 Okt 2026 (Jurnal Bab VII) | **28 Nov 2026** | Mengikuti kronologi Bab III (kejadian no. 55 U-14 tanggal 28 November 2026: tunai Rp 28.000.000 + akrual Rp 10.000.000). |
+| 8 | **Penghentian Mesin Lama (`AJP-005`)** | Ada di AJP-005, absen di kronologi | **Kejadian U-16 (30 Nov 2026)** | Ditambahkan sebagai transaksi asumsi **U-16** (perolehan Rp 2.000.000, akumulasi Rp 500.000, rugi Rp 1.500.000) dan ditandai `is_asumsi = 1`. |
+| 9 | **Penomoran Bukti Stock Opname** | `SO-001` (Bab VI) | **`OPN-001`** | Prefix `SO-` dipakai khusus untuk Sales Order; seluruh dokumen stock opname memakai prefix **`OPN-`**. |
+| 10 | **Pemisahan Tugas RBAC & Penambahan `ROLE_HR`** | Budi = Sales & Kasir (Lampiran B); 5 role di tabel Bab X | **6 Role terpisah (`sales` ≠ `cashier`, + `ROLE_HR`)** | Setiap user hanya memiliki 1 role. Tugas Budi dipecah menjadi `sales` (`ROLE_SALES`) dan `cashier` (`ROLE_CASHIER`). Ditambahkan `ROLE_HR` sesuai Gambar 4. |
+| 11 | **Celah Flowchart Moving Average (Gambar 7)** | Tidak ada langkah update rata-rata saat beli | **Update rata-rata setiap pembelian** | Engine C++ memperbarui rata-rata tertimbang bergerak setiap kali terjadi penerimaan pembelian (LPB / beli tunai). |
+| 12 | **Granularitas Jurnal** | Digabung per batch (mis. `BKM-001` = J-01..J-03) | **Posting per kejadian dengan nomor bukti unik** | Setiap kejadian diposting terpisah (`FJ-`, `BKM-`, `BKK-`, `MK-`, `MD-`, `BM-`, `AJP-`, `OPN-`) dengan saldo akhir buku besar tetap identik. |
+
