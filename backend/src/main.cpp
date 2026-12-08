@@ -1,6 +1,7 @@
 #include "engine/KronologiImporter.hpp"
 
 #include <drogon/drogon.h>
+#include <drogon/version.h>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -83,18 +84,6 @@ int main(int argc, char* argv[]) {
         return res.success ? 0 : 1;
     }
 
-    drogon::orm::MysqlConfig mysqlCfg;
-    mysqlCfg.host = dbHost;
-    mysqlCfg.port = dbPort;
-    mysqlCfg.databaseName = dbName;
-    mysqlCfg.username = dbUser;
-    mysqlCfg.password = dbPass;
-    mysqlCfg.connectionNumber = dbConnNum;
-    mysqlCfg.name = "default";
-    mysqlCfg.isFast = false;
-    mysqlCfg.characterSet = "utf8mb4";
-    mysqlCfg.timeout = 15.0;
-
     std::string srvHost = srvCfg.get("host", "0.0.0.0").asString();
     unsigned short srvPort = static_cast<unsigned short>(srvCfg.get("port", 8080).asUInt());
     size_t threads = srvCfg.get("threads", 4).asUInt();
@@ -109,7 +98,22 @@ int main(int argc, char* argv[]) {
               << "=========================================================\n";
 
     auto& app = drogon::app();
+#if (MAJOR > 1) || (MAJOR == 1 && MINOR >= 9)
+    drogon::orm::MysqlConfig mysqlCfg;
+    mysqlCfg.host = dbHost;
+    mysqlCfg.port = dbPort;
+    mysqlCfg.databaseName = dbName;
+    mysqlCfg.username = dbUser;
+    mysqlCfg.password = dbPass;
+    mysqlCfg.connectionNumber = dbConnNum;
+    mysqlCfg.name = "default";
+    mysqlCfg.isFast = false;
+    mysqlCfg.characterSet = "utf8mb4";
+    mysqlCfg.timeout = 15.0;
     app.addDbClient(mysqlCfg);
+#else
+    app.createDbClient("mysql", dbHost, dbPort, dbName, dbUser, dbPass, dbConnNum, "", "default", false, "utf8mb4");
+#endif
     app.addListener(srvHost, srvPort);
     app.setThreadNum(threads);
     app.setLogLevel(trantor::Logger::kInfo);
